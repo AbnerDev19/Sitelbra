@@ -92,12 +92,42 @@
                 <section class="col" aria-label="Rede e local">
                     <div class="step-header"><span class="step-num">1</span><span>Rede &amp; Local</span></div>
                     <div class="card field" data-field="op"><span class="card-label">Operadora</span><div id="visualOpGrid" class="chips"></div><div class="ferr" role="alert"></div></div>
-                    <div class="card field grow" data-field="uf"><span class="card-label">Estado (UF)</span><div id="visualUFGrid" class="uf-grid"></div><div class="uf-legend" id="ufLegend" aria-label="Legenda das cores dos estados"></div>
+                    <div class="card field grow" data-field="uf"><span class="card-label">Estado (UF)</span>
+                        <svg id="visualUFMap" class="uf-map" viewBox="0 -8 452 467" role="group" aria-label="Mapa do Brasil por UF">
+                            <defs>
+                                <g id="ufMapContours"></g>
+                                <linearGradient id="ufMapLighting" x1="12%" y1="0%" x2="76%" y2="100%">
+                                    <stop offset="0%" stop-color="#fff" stop-opacity=".36"></stop>
+                                    <stop offset="48%" stop-color="#fff" stop-opacity=".04"></stop>
+                                    <stop offset="100%" stop-color="#234768" stop-opacity=".22"></stop>
+                                </linearGradient>
+                            </defs>
+                            <g class="uf-map-relief" aria-hidden="true">
+                                <use class="uf-map-base" href="#ufMapContours" x="8" y="16" color="#537496"></use>
+                                <use href="#ufMapContours" x="6" y="12" color="#6687a9"></use>
+                                <use href="#ufMapContours" x="4" y="8" color="#7d9abb"></use>
+                                <use href="#ufMapContours" x="2" y="4" color="#9ab3cd"></use>
+                            </g>
+                            <g id="ufMapStates"></g>
+                            <g id="ufMapElevation" class="uf-map-elevation" aria-hidden="true"></g>
+                            <g id="ufMapLabels" aria-hidden="true"></g>
+                        </svg>
+                        <div class="uf-map-meta"><span><i class="uf-rede-dot" aria-hidden="true"></i>Com rede própria cadastrada</span><a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3" target="_blank" rel="noopener">IBGE</a></div>
+                        <details id="ufList" class="uf-list" open>
+                            <summary>Selecionar UF por sigla</summary>
+                            <div id="visualUFGrid" class="uf-grid"></div>
+                        </details>
+                        <div class="uf-legend" id="ufLegend" aria-label="Legenda das cores dos estados"></div>
                         <div class="city-box" id="cityBox" hidden>
                             <label for="inputCidade" class="city-label">Cidade <span class="hint">confere rede própria e regras do Norte</span></label>
                             <input id="inputCidade" class="input" type="text" list="cidadesList" autocomplete="off" spellcheck="false" placeholder="Digite a cidade">
                             <datalist id="cidadesList"></datalist>
                             <div id="cityInfo" class="city-info" aria-live="polite"></div>
+                        </div>
+                        <div id="ufCoverage" class="uf-coverage" hidden>
+                            <h2 id="ufCoverageTitle"></h2>
+                            <ul id="ufCoverageCities" aria-labelledby="ufCoverageTitle"></ul>
+                            <p id="ufCoverageNote" class="city-note"></p>
                         </div>
                         <div class="ferr" role="alert"></div></div>
                 </section>
@@ -290,6 +320,7 @@
 <script src="history.js"></script>
 <script src="ai.js"></script>
 <script src="local-core.js"></script>
+<script src="brasil-ufs.js"></script>
 <script src="script.js"></script>
 <script src="local.js"></script>
 <script src="firebase-config.js"></script>

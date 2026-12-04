@@ -140,18 +140,89 @@ function ufTiers() {
     });
     return { ref, by };
 }
+function initUFMap() {
+    const map = $('visualUFMap');
+    const states = Object.entries(window.BRASIL_UFS || {});
+    if (!states.length) { map.hidden = true; return; }
+
+    $('ufMapContours').innerHTML = states.map(([uf, state]) =>
+        `<path id="uf-outline-${uf}" d="${state.caminho}"></path>`
+    ).join('');
+    $('ufMapStates').innerHTML = states.map(([uf, state]) => `
+        <g class="uf-shape" data-uf="${uf}" tabindex="0" role="button" aria-pressed="false">
+            <title>${state.nome} (${uf})</title>
+            <use class="uf-map-face" href="#uf-outline-${uf}"></use>
+            <use class="uf-map-light" href="#uf-outline-${uf}"></use>
+        </g>`).join('');
+    $('ufMapLabels').innerHTML = states.map(([uf, state]) => {
+        const [x, y] = state.rotulo;
+        const hasRede = (window.CIDADES_REDE_PROPRIA[uf] || []).length > 0;
+        const line = state.ligacao ? `<path class="uf-leader" d="M${state.ligacao.join(',')}L${x},${y}"></path>` : '';
+        return `<g class="uf-map-label" data-uf="${uf}">
+            <title>${state.nome} (${uf})</title>
+            ${line}<rect x="${x - 14}" y="${y - 10}" width="28" height="20" rx="6"></rect>
+            <text x="${x}" y="${y}" dy=".35em">${uf}</text>
+            ${hasRede ? `<circle cx="${x + 13}" cy="${y - 7}" r="4.5"></circle>` : ''}
+        </g>`;
+    }).join('');
+    map.addEventListener('click', e => {
+        const state = e.target.closest('[data-uf]');
+        if (state) selectVisualUF(state.dataset.uf);
+    });
+    map.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const state = e.target.closest('.uf-shape');
+        if (!state) return;
+        e.preventDefault();
+        selectVisualUF(state.dataset.uf);
+    });
+    $('ufList').open = false;
+}
+
+function renderUFElevation(uf, tier) {
+    const elevation = $('ufMapElevation');
+    elevation.dataset.tier = tier || '';
+    if (elevation.dataset.selectedUf === uf) return;
+    elevation.dataset.selectedUf = uf;
+
+    elevation.innerHTML = window.BRASIL_UFS?.[uf] ? `
+        <use class="uf-map-raised-side" href="#uf-outline-${uf}"></use>
+        <use class="uf-map-raised-side" href="#uf-outline-${uf}" x="-1" y="-3"></use>
+        <use class="uf-map-raised-side" href="#uf-outline-${uf}" x="-2" y="-6"></use>
+        <g class="uf-map-raised" data-uf="${uf}">
+            <use class="uf-map-face" href="#uf-outline-${uf}"></use>
+            <use class="uf-map-light" href="#uf-outline-${uf}"></use>
+        </g>` : '';
+}
+
 function renderVisualUF() {
-    const c = $('visualUFGrid'); c.innerHTML = '';
+    const grid = $('visualUFGrid');
+    if (!grid.firstElementChild) {
+        initUFMap();
+        Object.keys(window.UF_GROUPS).sort().forEach(uf => {
+            grid.appendChild(chip(uf, { data: { uf }, onclick: () => selectVisualUF(uf) }));
+        });
+    }
+    const active = $('selUF').value;
     const T = ufTiers();
-    Object.keys(window.UF_GROUPS).sort().forEach(uf => {
-        const b = chip(uf, { pressed: $('selUF').value === uf, cls: 'chip', data: { uf }, onclick: () => selectVisualUF(uf) });
+    renderUFElevation(active, T?.by[active]?.id);
+    document.querySelectorAll('#ufMapStates [data-uf], #ufMapLabels [data-uf], #visualUFGrid [data-uf]').forEach(el => {
+        const uf = el.dataset.uf;
         const t = T && T.by[uf];
-        if (t) {
-            b.dataset.tier = t.id;
-            const tip = t.id === 'none' ? `${uf}: ${t.label}` : `${uf}: ${t.label} (${t.pct < 0.5 ? 'mais barata' : '+' + Math.round(t.pct) + '%'}), mensal ${money(t.v)} s/ imp. em ${Quote.speedLabel(T.ref)}`;
-            b.title = tip; b.setAttribute('aria-label', tip);
+        const nome = window.BRASIL_UFS?.[uf]?.nome || uf;
+        const rede = (window.CIDADES_REDE_PROPRIA[uf] || []).length > 0;
+        const price = !t ? '' : t.id === 'none' ? `, ${t.label}` : `, ${t.label} (${t.pct < 0.5 ? 'mais barata' : '+' + Math.round(t.pct) + '%'}), mensal ${money(t.v)} s/ imp. em ${Quote.speedLabel(T.ref)}`;
+        const label = `${nome} (${uf})${rede ? ', com rede própria cadastrada' : ''}${price}`;
+        if (el instanceof SVGElement) el.querySelector('title').textContent = label;
+        else el.title = label;
+        if (el.classList.contains('uf-map-label')) {
+            el.dataset.selected = String(active === uf);
+            return;
         }
-        c.appendChild(b);
+        el.setAttribute('aria-pressed', String(active === uf));
+        el.setAttribute('aria-label', label);
+        if (t) el.dataset.tier = t.id;
+        else delete el.dataset.tier;
     });
     const lg = $('ufLegend');
     lg.innerHTML = T && T.ref ? UF_TIERS.map(t => `<span class="lg" data-tier="${t.id}" title="${esc(t.hint)}"><i></i>${t.label}</span>`).join('') + `<span class="lg" data-tier="none"><i></i>Sem preço</span><small>Comparado em ${Quote.speedLabel(T.ref)}, valor sem impostos</small>`
@@ -169,10 +240,40 @@ function cidadeNaLista(uf, v) { const n = Cidades.norm(v); return !!n && Cidades
 function renderCityBox() {
     const uf = $('selUF').value, box = $('cityBox');
     box.hidden = !uf;
+    renderUFCoverage(uf);
     if (!uf) { $('cityInfo').innerHTML = ''; return; }
     $('cidadesList').innerHTML = Cidades.listaUF(uf).map(n => `<option value="${esc(n)}"></option>`).join('');
     renderCityInfo();
 }
+function renderUFCoverage(uf) {
+    const coverage = $('ufCoverage');
+    coverage.hidden = !uf;
+    if (!uf || coverage.dataset.uf === uf) return;
+    coverage.dataset.uf = uf;
+
+    const localities = [...new Set((window.CIDADES_REDE_PROPRIA[uf] || []).map(([nome]) => nome))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    $('ufCoverageTitle').textContent = `Localidades com rede própria em ${uf}`;
+    $('ufCoverageNote').textContent = localities.length
+        ? 'Selecione uma localidade para preencher a cidade. Consulte a aba Rede própria para verificar o endereço.'
+        : 'Nenhuma localidade cadastrada com rede própria nesta UF.';
+    $('ufCoverageCities').replaceChildren(...localities.map(nome => {
+        const li = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'uf-city';
+        button.textContent = nome;
+        button.addEventListener('click', () => {
+            $('inputCidade').value = nome;
+            renderCityInfo();
+            calculate();
+            $('inputCidade').focus();
+        });
+        li.appendChild(button);
+        return li;
+    }));
+}
+
 function renderCityInfo() {
     const uf = $('selUF').value, cidade = getCidade(), box = $('cityInfo');
     if (!uf) { box.innerHTML = ''; return; }

@@ -664,3 +664,68 @@ body { line-height: 1.55; }
 .adv-tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
 .adv-tools .btn { flex: none; }
 .adv-tools .hint { min-width: 0; } .adv-tools .btn { white-space: nowrap; }
+
+/* ---------- Mapa de UFs e rede cadastrada ---------- */
+.uf-map {
+    --uf-land: #bad3eb;
+    width: 100%;
+    height: auto;
+    background: radial-gradient(ellipse at 27% 17%, #fafcff 6%, #eaf2fb 68%, #ddeaf7);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    fill-rule: evenodd;
+}
+.field.err .uf-map { outline: 1.5px solid var(--bad); outline-offset: 4px; }
+.uf-map-relief, .uf-map-light, .uf-map-elevation { pointer-events: none; }
+.uf-map-relief use { fill: currentColor; stroke: currentColor; stroke-width: 4.5; stroke-linejoin: round; }
+.uf-map-base { filter: drop-shadow(2px 6px 5px rgb(34 67 104 / 38%)); }
+.uf-shape { cursor: pointer; }
+.uf-shape:focus { outline: none; }
+.uf-map-face { fill: var(--uf-land); stroke: #f8fbff; stroke-width: 1.5; stroke-linejoin: round; }
+.uf-map-light { fill: url(#ufMapLighting); }
+.uf-map [data-tier="t1"] { --uf-land: var(--t1-bg); }
+.uf-map [data-tier="t2"] { --uf-land: var(--t2-bg); }
+.uf-map [data-tier="t3"] { --uf-land: var(--t3-bg); }
+.uf-map [data-tier="t4"] { --uf-land: var(--t4-bg); }
+.uf-map [data-tier="none"] { --uf-land: #e2e7ee; }
+.uf-shape:hover .uf-map-face { stroke: var(--accent); stroke-width: 2.4; }
+.uf-map-raised-side {
+    color: #5b7fa2;
+    color: color-mix(in srgb, var(--uf-land), #163957 57%);
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 3.3;
+    stroke-linejoin: round;
+}
+.uf-map-raised {
+    transform: translate(-3px, -9px);
+    filter: drop-shadow(1px 2px 1.5px rgb(7 32 63 / 30%));
+    animation: uf-map-rise .22s var(--ease);
+}
+.uf-map-raised .uf-map-face { cursor: pointer; pointer-events: visiblePainted; stroke: var(--ink-2); stroke-width: 2.2; }
+.uf-shape:focus-visible .uf-map-face,
+.uf-map:has(.uf-shape[aria-pressed="true"]:focus-visible) .uf-map-raised .uf-map-face {
+    stroke: var(--focus);
+    stroke-width: 3;
+}
+@keyframes uf-map-rise { from { transform: translate(0, 0); } }
+.uf-map-label { cursor: pointer; }
+.uf-map-label rect { fill: #fff; stroke: #7990a7; filter: drop-shadow(0 1.5px 1px rgb(7 32 63 / 24%)); }
+.uf-map-label:hover rect { stroke: var(--accent); stroke-width: 1.7; }
+.uf-map-label text { text-anchor: middle; fill: var(--ink); font-size: 15px; font-weight: 800; }
+.uf-map-label .uf-leader { fill: none; stroke: #58728d; pointer-events: none; }
+.uf-map-label[data-selected="true"] rect { fill: var(--ink); stroke: var(--ink); }
+.uf-map-label[data-selected="true"] text { fill: #fff; }
+.uf-map-label circle { fill: var(--accent); stroke: #fff; stroke-width: 1.6; }
+.uf-map-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.uf-map-meta a { color: var(--ink-2); }
+.uf-rede-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--accent); }
+.uf-list { margin-top: 10px; }
+.uf-list summary { color: var(--ink-2); cursor: pointer; font-size: 12px; font-weight: 600; }
+.uf-list .uf-grid { margin-top: 8px; }
+.uf-coverage { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.uf-coverage h2 { font-size: 13px; }
+.uf-coverage ul { display: grid; gap: 4px; list-style: none; max-height: 170px; overflow: auto; margin: 6px 0; padding: 2px; }
+.uf-coverage ul:empty { display: none; }
+.uf-city { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; text-align: left; font-size: 12px; background: var(--surface); }
+.uf-city:hover { background: var(--accent-soft); }
