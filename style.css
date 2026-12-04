@@ -666,53 +666,20 @@ body { line-height: 1.55; }
 .adv-tools .hint { min-width: 0; } .adv-tools .btn { white-space: nowrap; }
 
 /* ---------- Mapa de UFs e rede cadastrada ---------- */
-.uf-map {
-    --uf-land: #bad3eb;
-    width: 100%;
-    height: auto;
-    background: radial-gradient(ellipse at 27% 17%, #fafcff 6%, #eaf2fb 68%, #ddeaf7);
-    border: 1px solid var(--line);
-    border-radius: var(--r-sm);
-    fill-rule: evenodd;
-}
+.uf-map { width: 100%; height: auto; background: #eff6fc; border: 1px solid var(--line); border-radius: var(--r-sm); }
 .field.err .uf-map { outline: 1.5px solid var(--bad); outline-offset: 4px; }
-.uf-map-relief, .uf-map-light, .uf-map-elevation { pointer-events: none; }
-.uf-map-relief use { fill: currentColor; stroke: currentColor; stroke-width: 4.5; stroke-linejoin: round; }
-.uf-map-base { filter: drop-shadow(2px 6px 5px rgb(34 67 104 / 38%)); }
 .uf-shape { cursor: pointer; }
-.uf-shape:focus { outline: none; }
-.uf-map-face { fill: var(--uf-land); stroke: #f8fbff; stroke-width: 1.5; stroke-linejoin: round; }
-.uf-map-light { fill: url(#ufMapLighting); }
-.uf-map [data-tier="t1"] { --uf-land: var(--t1-bg); }
-.uf-map [data-tier="t2"] { --uf-land: var(--t2-bg); }
-.uf-map [data-tier="t3"] { --uf-land: var(--t3-bg); }
-.uf-map [data-tier="t4"] { --uf-land: var(--t4-bg); }
-.uf-map [data-tier="none"] { --uf-land: #e2e7ee; }
-.uf-shape:hover .uf-map-face { stroke: var(--accent); stroke-width: 2.4; }
-.uf-map-raised-side {
-    color: #5b7fa2;
-    color: color-mix(in srgb, var(--uf-land), #163957 57%);
-    fill: currentColor;
-    stroke: currentColor;
-    stroke-width: 3.3;
-    stroke-linejoin: round;
-}
-.uf-map-raised {
-    transform: translate(-3px, -9px);
-    filter: drop-shadow(1px 2px 1.5px rgb(7 32 63 / 30%));
-    animation: uf-map-rise .22s var(--ease);
-}
-.uf-map-raised .uf-map-face { cursor: pointer; pointer-events: visiblePainted; stroke: var(--ink-2); stroke-width: 2.2; }
-.uf-shape:focus-visible .uf-map-face,
-.uf-map:has(.uf-shape[aria-pressed="true"]:focus-visible) .uf-map-raised .uf-map-face {
-    stroke: var(--focus);
-    stroke-width: 3;
-}
-@keyframes uf-map-rise { from { transform: translate(0, 0); } }
+.uf-shape > path { fill: #c8d8e8; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; fill-rule: evenodd; }
+.uf-shape[data-tier="t1"] > path { fill: var(--t1-bg); }
+.uf-shape[data-tier="t2"] > path { fill: var(--t2-bg); }
+.uf-shape[data-tier="t3"] > path { fill: var(--t3-bg); }
+.uf-shape[data-tier="t4"] > path { fill: var(--t4-bg); }
+.uf-shape[data-tier="none"] > path { fill: #e2e7ee; }
+.uf-shape:hover > path, .uf-shape:focus-visible > path { stroke: var(--accent); stroke-width: 2.4; }
+.uf-shape[aria-pressed="true"] > path { stroke: var(--ink); stroke-width: 3; }
 .uf-map-label { cursor: pointer; }
-.uf-map-label rect { fill: #fff; stroke: #7990a7; filter: drop-shadow(0 1.5px 1px rgb(7 32 63 / 24%)); }
-.uf-map-label:hover rect { stroke: var(--accent); stroke-width: 1.7; }
-.uf-map-label text { text-anchor: middle; fill: var(--ink); font-size: 15px; font-weight: 800; }
+.uf-map-label rect { fill: #fff; stroke: #7990a7; }
+.uf-map-label text { text-anchor: middle; fill: var(--ink); font-size: 14px; font-weight: 800; }
 .uf-map-label .uf-leader { fill: none; stroke: #58728d; pointer-events: none; }
 .uf-map-label[data-selected="true"] rect { fill: var(--ink); stroke: var(--ink); }
 .uf-map-label[data-selected="true"] text { fill: #fff; }

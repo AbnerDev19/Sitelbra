@@ -145,21 +145,15 @@ function initUFMap() {
     const states = Object.entries(window.BRASIL_UFS || {});
     if (!states.length) { map.hidden = true; return; }
 
-    $('ufMapContours').innerHTML = states.map(([uf, state]) =>
-        `<path id="uf-outline-${uf}" d="${state.caminho}"></path>`
-    ).join('');
-    $('ufMapStates').innerHTML = states.map(([uf, state]) => `
+    map.innerHTML = states.map(([uf, state]) => `
         <g class="uf-shape" data-uf="${uf}" tabindex="0" role="button" aria-pressed="false">
             <title>${state.nome} (${uf})</title>
-            <use class="uf-map-face" href="#uf-outline-${uf}"></use>
-            <use class="uf-map-light" href="#uf-outline-${uf}"></use>
-        </g>`).join('');
-    $('ufMapLabels').innerHTML = states.map(([uf, state]) => {
+            <path d="${state.caminho}"></path>
+        </g>`).join('') + states.map(([uf, state]) => {
         const [x, y] = state.rotulo;
         const hasRede = (window.CIDADES_REDE_PROPRIA[uf] || []).length > 0;
         const line = state.ligacao ? `<path class="uf-leader" d="M${state.ligacao.join(',')}L${x},${y}"></path>` : '';
-        return `<g class="uf-map-label" data-uf="${uf}">
-            <title>${state.nome} (${uf})</title>
+        return `<g class="uf-map-label" data-uf="${uf}" aria-hidden="true">
             ${line}<rect x="${x - 14}" y="${y - 10}" width="28" height="20" rx="6"></rect>
             <text x="${x}" y="${y}" dy=".35em">${uf}</text>
             ${hasRede ? `<circle cx="${x + 13}" cy="${y - 7}" r="4.5"></circle>` : ''}
@@ -179,22 +173,6 @@ function initUFMap() {
     $('ufList').open = false;
 }
 
-function renderUFElevation(uf, tier) {
-    const elevation = $('ufMapElevation');
-    elevation.dataset.tier = tier || '';
-    if (elevation.dataset.selectedUf === uf) return;
-    elevation.dataset.selectedUf = uf;
-
-    elevation.innerHTML = window.BRASIL_UFS?.[uf] ? `
-        <use class="uf-map-raised-side" href="#uf-outline-${uf}"></use>
-        <use class="uf-map-raised-side" href="#uf-outline-${uf}" x="-1" y="-3"></use>
-        <use class="uf-map-raised-side" href="#uf-outline-${uf}" x="-2" y="-6"></use>
-        <g class="uf-map-raised" data-uf="${uf}">
-            <use class="uf-map-face" href="#uf-outline-${uf}"></use>
-            <use class="uf-map-light" href="#uf-outline-${uf}"></use>
-        </g>` : '';
-}
-
 function renderVisualUF() {
     const grid = $('visualUFGrid');
     if (!grid.firstElementChild) {
@@ -205,16 +183,13 @@ function renderVisualUF() {
     }
     const active = $('selUF').value;
     const T = ufTiers();
-    renderUFElevation(active, T?.by[active]?.id);
-    document.querySelectorAll('#ufMapStates [data-uf], #ufMapLabels [data-uf], #visualUFGrid [data-uf]').forEach(el => {
+    document.querySelectorAll('#visualUFMap [data-uf], #visualUFGrid [data-uf]').forEach(el => {
         const uf = el.dataset.uf;
         const t = T && T.by[uf];
         const nome = window.BRASIL_UFS?.[uf]?.nome || uf;
         const rede = (window.CIDADES_REDE_PROPRIA[uf] || []).length > 0;
         const price = !t ? '' : t.id === 'none' ? `, ${t.label}` : `, ${t.label} (${t.pct < 0.5 ? 'mais barata' : '+' + Math.round(t.pct) + '%'}), mensal ${money(t.v)} s/ imp. em ${Quote.speedLabel(T.ref)}`;
         const label = `${nome} (${uf})${rede ? ', com rede própria cadastrada' : ''}${price}`;
-        if (el instanceof SVGElement) el.querySelector('title').textContent = label;
-        else el.title = label;
         if (el.classList.contains('uf-map-label')) {
             el.dataset.selected = String(active === uf);
             return;
@@ -223,6 +198,8 @@ function renderVisualUF() {
         el.setAttribute('aria-label', label);
         if (t) el.dataset.tier = t.id;
         else delete el.dataset.tier;
+        if (el instanceof SVGElement) el.querySelector('title').textContent = label;
+        else el.title = label;
     });
     const lg = $('ufLegend');
     lg.innerHTML = T && T.ref ? UF_TIERS.map(t => `<span class="lg" data-tier="${t.id}" title="${esc(t.hint)}"><i></i>${t.label}</span>`).join('') + `<span class="lg" data-tier="none"><i></i>Sem preço</span><small>Comparado em ${Quote.speedLabel(T.ref)}, valor sem impostos</small>`

@@ -93,25 +93,7 @@
                     <div class="step-header"><span class="step-num">1</span><span>Rede &amp; Local</span></div>
                     <div class="card field" data-field="op"><span class="card-label">Operadora</span><div id="visualOpGrid" class="chips"></div><div class="ferr" role="alert"></div></div>
                     <div class="card field grow" data-field="uf"><span class="card-label">Estado (UF)</span>
-                        <svg id="visualUFMap" class="uf-map" viewBox="0 -8 452 467" role="group" aria-label="Mapa do Brasil por UF">
-                            <defs>
-                                <g id="ufMapContours"></g>
-                                <linearGradient id="ufMapLighting" x1="12%" y1="0%" x2="76%" y2="100%">
-                                    <stop offset="0%" stop-color="#fff" stop-opacity=".36"></stop>
-                                    <stop offset="48%" stop-color="#fff" stop-opacity=".04"></stop>
-                                    <stop offset="100%" stop-color="#234768" stop-opacity=".22"></stop>
-                                </linearGradient>
-                            </defs>
-                            <g class="uf-map-relief" aria-hidden="true">
-                                <use class="uf-map-base" href="#ufMapContours" x="8" y="16" color="#537496"></use>
-                                <use href="#ufMapContours" x="6" y="12" color="#6687a9"></use>
-                                <use href="#ufMapContours" x="4" y="8" color="#7d9abb"></use>
-                                <use href="#ufMapContours" x="2" y="4" color="#9ab3cd"></use>
-                            </g>
-                            <g id="ufMapStates"></g>
-                            <g id="ufMapElevation" class="uf-map-elevation" aria-hidden="true"></g>
-                            <g id="ufMapLabels" aria-hidden="true"></g>
-                        </svg>
+                        <svg id="visualUFMap" class="uf-map" viewBox="0 0 452 428" role="group" aria-label="Mapa do Brasil por UF"></svg>
                         <div class="uf-map-meta"><span><i class="uf-rede-dot" aria-hidden="true"></i>Com rede própria cadastrada</span><a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3" target="_blank" rel="noopener">IBGE</a></div>
                         <details id="ufList" class="uf-list" open>
                             <summary>Selecionar UF por sigla</summary>
